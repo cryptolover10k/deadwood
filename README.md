@@ -171,9 +171,9 @@ Secrets stay in `.env`. The site is static files only, no keys.
 
 ## Credit
 
-Testing prompts by deletion is not new. `promptdebug` on PyPI finds "dead tokens" by ablation, and there are articles and papers on the method. I did not invent it, and I chose all 12 lines myself — no line was planted to be discovered. What this adds: it tests an agent that takes actions, not only its text.
+Testing prompts by deletion is not new. `promptdebug` on PyPI finds "dead tokens" by ablation, and there are articles and papers on the method. I did not invent it. The 12 lines came from the starter plan. None was added as a trick. What this adds: it tests an agent that takes actions, not only its text.
 
-I used an AI coding agent and a starter plan written with AI, and I ran and checked the results myself. The Sentry setup came from that shared starter.
+A friend shared a starter written with Claude. It supplied the 12 lines, the test requests, and the agent, marking and tracing code. I used an AI coding agent to run the experiment and build the site. I chose the model and provider, decided which lines to keep in the short prompt, and reviewed the results and the post before publishing. The Sentry setup came from that shared starter.
 
 ## License
 
