@@ -222,7 +222,7 @@ p { margin: 0 0 16px; }
   box-decoration-break: clone;
   -webkit-box-decoration-break: clone;
 }
-.line-row.is-quiet .line-text {
+.line-row.is-cut .line-text {
   text-decoration: line-through;
   text-decoration-color: var(--cut);
   text-decoration-thickness: 2px;
@@ -666,4 +666,21 @@ table.kinds thead th { color: var(--muted); font-weight: 500; border-bottom: 2px
 
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; animation: none !important; }
+}
+
+.kept-label {
+  display: inline-block; margin-left: 10px; padding: 1px 8px;
+  font-family: Archivo, sans-serif; font-size: 12.5px; font-weight: 700;
+  color: var(--muted); border: 1px solid var(--line); border-radius: 999px;
+  vertical-align: middle; white-space: nowrap;
+}
+.recount-section { padding-top: 56px; max-width: 820px; }
+.recount-section p { font-size: 17px; line-height: 1.55; }
+table.recount { min-width: 0; }
+table.recount th:nth-child(2), table.recount td:nth-child(2) { text-align: left; }
+table.recount td.recount-bad { font-weight: 700; }
+@media (max-width: 640px) {
+  table.saved { min-width: 0; font-size: 14px; }
+  table.saved th, table.saved td { padding: 10px 6px; }
+  table.saved th:first-child, table.saved td:first-child { padding-left: 0; }
 }

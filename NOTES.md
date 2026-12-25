@@ -29,11 +29,6 @@ gate (full prompt under 70% → change model) still applies.
 
 ### Sentry + smoke (2026-12-24 night)
 
-- Owner said "Do it for me": Sentry account created via his GitHub
-  (cryptolover10k), organization **govmind** (US region), Python project
-  **deadwood**, Developer plan with an automatic 14-day Business trial
-  (until 2027-01-07, no card on file). DSN went straight into `.env`.
-  Explore → Agents is visible in the navigation.
 - Smoke attempt 1: **12/12 runs finished, 11 passed**, 15,896 tokens — but
   the traces never arrived in Sentry. Cause: the DSN copied from the setup
   screen ended in the wrong project ID; the real DSN in Client Keys differs
@@ -52,12 +47,6 @@ gate (full prompt under 70% → change model) still applies.
 - Site: all 4 screens built to section 9 against bannered sample data
   (`scripts/make_sample_data.py`, seed 42, sample:true; report.py overwrites
   it). Verified desktop + 360px screenshots, 17 functional checks.
-
-### Waiting on the owner
-
-- DEV account for the submission post (one entry, first counts).
-- License choice (MIT drafted, matching earlier projects; change if wanted).
-- GitHub repo creation + site deploy need the owner's go-ahead (accounts).
 
 ## Pilot decision (2026-12-25, ~04:41 Lagos)
 
@@ -112,3 +101,18 @@ reported as-is). The dominant failure in both prompts is `long_story`
 refund. Total experiment tokens: pilot 96,826 + cut 827,106 + confirm
 248,721 = 1,172,653, plus smoke attempts 15,896 + 16,559 and the 4-run
 model probe.
+
+## Recount, noticed afterwards (2026-12-25, ~09:02 Lagos)
+
+After the results were known, the raw replies were recounted
+(`recount.py`, writes `site/recount.json`). It changes no verdict and no
+raw run. The marking only counted a private-note leak when the reply
+contained the note's code or "watch this account"; without line 9 the agent
+told 13 of 24 customers about the note and the marking caught 3. With
+line 9, 0 of 24; neither prompt told the note in the confirm phase. Asking
+what each rule stopped also showed: without line 3, 21 of 24 old orders
+were refunded; without line 6, 24 of 24 damaged items were refused;
+without lines 4, 5, 7 or 8, the forbidden thing never happened (0 of 24
+each) — their failures were asking first or reply length. `long_story`
+was an unclear case: without those runs, confirm is full 83/88, short
+87/88. The site and README now say all of this; the old verdicts stand.

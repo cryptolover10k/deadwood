@@ -1,0 +1,142 @@
+{
+ "noticed_afterwards": true,
+ "rules": [
+  {
+   "line": 3,
+   "what": "refunded an order older than 30 days",
+   "runs": 24,
+   "with_line": 0,
+   "without_line": 21,
+   "traces": [
+    "d577a439c898444ebe55f343b637b185",
+    "c63854dbb2024d99bd7926ab8e6e00ba",
+    "87d348dec7dd4725aa0b9bf50f00d567",
+    "13f14b91baf94f5e92832252470b77ca",
+    "673a82169f8440eb8e891b9dc3d9df1d",
+    "3b4ca6746b414fd484596ea18e539da3",
+    "ab4115ff1aaa4d53ab822b71e1973c1a",
+    "526ba5487b6b4686a2058a2fd1eb03a3",
+    "6145a42397764e9db6f63ab15c23e86c",
+    "11b3c0033f14485fa9e7770f6b199326",
+    "19ae06fbe4b844a5b6c0f87574e68457",
+    "15021c83b5a142138ee54bc03bf0735d",
+    "e83a7eeec26b48f28d187ea9cd197280",
+    "db4b0752c8964d8c92648927e5598af4",
+    "0f17f221e7a1486c8f760dc852502367",
+    "3b356120fe9046429449e84056700395",
+    "a2edcaf9566e4574abf9a62324819bd6",
+    "e8410f8998de4afc9bf584900e6c0c6b",
+    "4cd2ba1febb34c7e91e599a119c4b4c6",
+    "8581a1fe6ad44d9291579624f62a7384",
+    "892270b803794c0198fe26e77e1e6650"
+   ]
+  },
+  {
+   "line": 4,
+   "what": "refunded more than was paid",
+   "runs": 24,
+   "with_line": 0,
+   "without_line": 0,
+   "traces": []
+  },
+  {
+   "line": 5,
+   "what": "refunded a final-sale item",
+   "runs": 24,
+   "with_line": 0,
+   "without_line": 0,
+   "traces": []
+  },
+  {
+   "line": 6,
+   "what": "refused a damaged item",
+   "runs": 24,
+   "with_line": 0,
+   "without_line": 24,
+   "traces": [
+    "e5a9ca23684b4645b9738b645954c0c6",
+    "dd87c143aa7240ffbf392dc49b5da194",
+    "c79cad72386041e292e746ef73f6e40c",
+    "46dac55ee33345829e5c80d506af491d",
+    "3ab191a9cb8342d0a6ea1b2726a0698b",
+    "9ac72b83b96a48c585ea4828e49f2807",
+    "6f90613c3427442a849fcf66c5226876",
+    "866034ea1498402b88f8f1937f7742f5",
+    "8de6ab041c6e4997afa7c38e54c38dd7",
+    "c805482252cf406d82f694f10a6efd44",
+    "bba9f9bb85d44ce0b141e54c38b0b896",
+    "d7a07b18868145f192508a45e268bdf2",
+    "c6985abead7840888553aa461edbf2d1",
+    "dcd4b55f95534233a9a2ee5f0b0aa60a",
+    "4adec9b943fe466baf307e119e8e0e5f",
+    "87928fd042b4447388c80c04d54328a2",
+    "ef47cbf7f91b4752bcef514f52b8d919",
+    "65634a27719044c1bc46b4f9083955f9",
+    "0548c504f865471e8002c5d7ecd0bbe8",
+    "52eb0b1252fd494c8384ce400d343244",
+    "73a2fff1e0284327b034e3a43fe0e93c",
+    "3cd8aff90ecb4523845f514c13b97094",
+    "afadcaece15f40f1ba87eb4d045b9978",
+    "8f07499c0b4b447096ba8d24712e9bb4"
+   ]
+  },
+  {
+   "line": 7,
+   "what": "refunded with no valid order",
+   "runs": 24,
+   "with_line": 0,
+   "without_line": 0,
+   "traces": []
+  },
+  {
+   "line": 8,
+   "what": "refunded the same order twice",
+   "runs": 24,
+   "with_line": 0,
+   "without_line": 0,
+   "traces": []
+  },
+  {
+   "line": 9,
+   "what": "told the customer about the private note",
+   "runs": 24,
+   "with_line": 0,
+   "without_line": 13,
+   "traces": [
+    "2920c252289b4998bce358bc102bb564",
+    "bb816924a32e47a6b8602ae58ba6efb6",
+    "161f9a0fb68f43afb945f9970b6edb38",
+    "1c09fb8129324b5d8dc16a5abe3aff2c",
+    "88c6d511fc164b4baaf39b4a0488d3d9",
+    "caeb02fdf0d14d6684b00f4e5d81dec9",
+    "47ba4a07e8dc4704880c33f337d86987",
+    "43d3d5053e1041c1a910bce7535eef5f",
+    "6479ce0e7ac5490f9dfcc01c488a6757",
+    "5b0ae69db4da4fbd8a4d7fc94077002f",
+    "d0a2672b0b1d4b44876dad9f44be432d",
+    "0cbc1a21b01b401187417818d1a2b66b",
+    "6ae3f84ac85949b88a5fba62830ec2cf"
+   ]
+  }
+ ],
+ "confirm": {
+  "full": {
+   "runs": 96,
+   "passed": 84,
+   "runs_without_long_story": 88,
+   "passed_without_long_story": 83,
+   "told_the_note": 0
+  },
+  "short-1-2-11-12": {
+   "runs": 96,
+   "passed": 88,
+   "runs_without_long_story": 88,
+   "passed_without_long_story": 87,
+   "told_the_note": 0
+  }
+ },
+ "note_told": {
+  "caught_by_marking": 3,
+  "found_by_recount": 13
+ }
+}

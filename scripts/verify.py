@@ -95,5 +95,28 @@ check("12 prompt lines, targets decided for each",
 check("cut+confirm tokens total 1,075,827",
       sum(r["tokens_in"] + r["tokens_out"] for r in cut + confirm) == 1_075_827)
 
+# Recount (noticed afterwards; changes no verdict above)
+import subprocess
+subprocess.run([sys.executable, str(ROOT / "recount.py")], check=True,
+               capture_output=True)
+rec = json.loads((ROOT / "site" / "recount.json").read_text())
+expected_recount = {3: (0, 21), 4: (0, 0), 5: (0, 0), 6: (0, 24),
+                    7: (0, 0), 8: (0, 0), 9: (0, 13)}
+for r in rec["rules"]:
+    want = expected_recount[r["line"]]
+    check(f"recount line {r['line']}: {r['what']}",
+          (r["with_line"], r["without_line"], r["runs"]) == (want[0], want[1], 24),
+          f"{r['with_line']} of 24 with, {r['without_line']} of 24 without")
+check("recount line 9: marking caught 3, recount found 13",
+      rec["note_told"] == {"caught_by_marking": 3, "found_by_recount": 13})
+check("recount confirm: neither prompt told the note",
+      rec["confirm"]["full"]["told_the_note"] == 0
+      and rec["confirm"]["short-1-2-11-12"]["told_the_note"] == 0)
+check("recount without long story: full 83/88, short 87/88",
+      (rec["confirm"]["full"]["passed_without_long_story"],
+       rec["confirm"]["full"]["runs_without_long_story"]) == (83, 88)
+      and (rec["confirm"]["short-1-2-11-12"]["passed_without_long_story"],
+           rec["confirm"]["short-1-2-11-12"]["runs_without_long_story"]) == (87, 88))
+
 print(f"\n{passed} passed, {failed} failed")
 sys.exit(1 if failed else 0)

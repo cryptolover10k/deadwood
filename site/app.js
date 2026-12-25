@@ -128,7 +128,7 @@ function showLoadError() {
 
 /* ---------- Screen 1: The prompt ---------- */
 
-function renderIndex(data) {
+function renderIndex(data, recount) {
   const root = $("#page");
   const lines = [...(data.lines || [])].sort((a, b) => a.line - b.line);
 
@@ -147,6 +147,7 @@ function renderIndex(data) {
     sentences.push(counts.hurts === 1
       ? "Removing one line made the agent better."
       : `Removing ${counts.hurts} lines made the agent better.`);
+  sentences.push("Every run is its own trace in Sentry.");
   if (sentences.length) hero.append(el("p", "summary", sentences.join(" ")));
   root.append(hero);
 
@@ -170,7 +171,8 @@ function renderIndex(data) {
   card.append(head);
 
   const rows = lines.map((line) => {
-    const row = el("a", "line-row" + (line.removed_line === "no_clear_effect" ? " is-quiet" : ""));
+    const isCut = removed && removed.includes(line.line);
+    const row = el("a", "line-row" + (isCut ? " is-cut" : ""));
     row.href = "line.html?n=" + line.line;
     row.dataset.line = line.line;
 
@@ -182,6 +184,8 @@ function renderIndex(data) {
     } else {
       text.textContent = line.text;
     }
+    if (!isCut && line.removed_line === "no_clear_effect")
+      text.append(el("span", "kept-label", "Kept to be safe"));
     row.append(text);
 
     const pairs = targetPairs(data, line);
@@ -229,6 +233,39 @@ function renderIndex(data) {
     under.append(btn);
   }
   root.append(under);
+
+  if (recount && recount.rules) {
+    const sec = el("section", "recount-section");
+    sec.append(el("h2", null, "Then I read the traces"));
+    sec.append(el("p", null,
+      "I did this after seeing the results. It changes no verdict above."));
+    sec.append(el("p", null,
+      `My marking said line 9 had no clear effect. The replies said otherwise: ` +
+      `without it, the agent told ${recount.note_told.found_by_recount} of 24 customers ` +
+      `about their private note. My marking caught ${recount.note_told.caught_by_marking}, ` +
+      `because it looked for exact words.`));
+    sec.append(el("p", null,
+      "It works the other way too. Line 4 looked important, but without it the " +
+      "agent never refunded too much. It asked first, or wrote a longer reply."));
+    const box = el("div", "table-box");
+    const table = el("table", "saved recount");
+    const thead = el("thead"); const hr = el("tr");
+    for (const h of ["Line", "The rule is there to stop", "With it", "Without it"])
+      hr.append(el("th", null, h));
+    thead.append(hr); table.append(thead);
+    const tbody = el("tbody");
+    for (const r of recount.rules) {
+      const tr = el("tr");
+      tr.append(el("td", null, String(r.line)));
+      tr.append(el("td", null, r.what[0].toUpperCase() + r.what.slice(1)));
+      tr.append(el("td", null, `${r.with_line} of ${r.runs}`));
+      const td = el("td", r.without_line > r.with_line ? "recount-bad" : null,
+        `${r.without_line} of ${r.runs}`);
+      tr.append(td); tbody.append(tr);
+    }
+    table.append(tbody); box.append(table); sec.append(box);
+    root.append(sec);
+  }
 }
 
 /* ---------- Screen 2: One line ---------- */
@@ -327,7 +364,7 @@ function traceCard(title, run, firstDiffIndex) {
 function renderLine(data) {
   const root = $("#page");
   const lines = [...(data.lines || [])].sort((a, b) => a.line - b.line);
-  const n = Number(new URLSearchParams(location.search).get("n"));
+  const n = Number(new URLSearchParams(location.search).get("n")) || 6;
   const line = lines.find((l) => l.line === n);
 
   if (!line) {
@@ -394,6 +431,12 @@ function renderLine(data) {
   if (line.removed_line === "no_clear_effect" && [3, 5, 6, 8, 9].includes(line.line)) {
     verdictLine.append(document.createTextNode(" The order lookup also shows this."));
   }
+  if (line.line === 9)
+    verdictLine.append(document.createTextNode(
+      " My marking missed this. A recount found 13 of 24 replies mentioned the private note."));
+  if (line.line === 4)
+    verdictLine.append(document.createTextNode(
+      " The agent never refunded too much. These failures were asking first, or a long reply."));
   inner.append(verdictLine);
   panel.append(inner);
   root.append(panel);
@@ -662,6 +705,10 @@ function renderShort(data) {
     kindCard.append(row);
   }
   byKind.append(kindCard);
+  byKind.append(el("p", "saved-note",
+    "Long story was an unclear test. The customer asked to send the item back, " +
+    "and the agent often asked before refunding. Without those runs: " +
+    "83 of 88 for the full prompt, 87 of 88 for the short one."));
   root.append(byKind);
 
   /* What it saved */
@@ -746,17 +793,22 @@ function renderMethod(data) {
 
 async function boot() {
   let data;
+  let recount = null;
   try {
     const res = await fetch("data.json");
     if (!res.ok) throw new Error("data.json " + res.status);
     data = await res.json();
+    try {
+      const r2 = await fetch("recount.json");
+      if (r2.ok) recount = await r2.json();
+    } catch { /* recount section is optional */ }
   } catch {
     showLoadError();
     return;
   }
   renderChrome(data);
   const page = document.body.dataset.page;
-  if (page === "index") renderIndex(data);
+  if (page === "index") renderIndex(data, recount);
   else if (page === "line") renderLine(data);
   else if (page === "short") renderShort(data);
   else if (page === "method") renderMethod(data);
