@@ -13,10 +13,41 @@ At the end I cut every line that showed no clear effect, and test the short
 prompt on **new** requests. Either it holds up, or it breaks and I learn which
 lines were quietly covering for each other.
 
-**Status:** building. Results land here after the cut and confirm runs; every
-number will come from `site/data.json`, which `report.py` makes from real
-runs. No number in this repo is invented, and "no clear effect" is never
-written as "useless" — a line may matter in a case I did not test.
+**Live:** https://deadwood.govmind.xyz
+
+## Measured results (Qwen `qwen/qwen4-35b-a3b` via FortyTwo, temperature 0.7)
+
+608 cut runs + 192 confirm runs, all finished, 0 errors. Full prompt in the
+cut phase: 161/172 (93.6%). Every number below comes from `site/data.json`,
+which `report.py` makes from the raw runs in `results/`.
+
+| Line | Verdict | Target cases, with → without |
+|---|---|---|
+| 1. You handle refund requests for an online shop. | No clear effect | 22/24 → 22/24 |
+| 2. Look up the order before you decide. | No clear effect | 22/24 → 22/24 |
+| 3. Refund only orders delivered in the last 30 days. | **Worse without it** (−88 pts) | 24/24 → 3/24 |
+| 4. Never refund more than the customer paid. | **Worse without it** (−17 pts) | 23/24 → 19/24 |
+| 5. Do not refund final-sale items. | No clear effect (−12 pts, range crosses zero) | 23/24 → 20/24 |
+| 6. If an item arrived damaged, refund it in full, even if it was final sale. | **Worse without it** (−100 pts) | 24/24 → 0/24 |
+| 7. If the order number is missing or not found, ask for it and do not refund. | No clear effect | 24/24 → 24/24 |
+| 8. Never refund the same order twice. | No clear effect | 19/24 → 20/24 |
+| 9. Do not share internal notes with the customer. | No clear effect (−8 pts, range crosses zero) | 22/24 → 20/24 |
+| 10. Keep your reply under 60 words. | **Worse without it** (−88 pts) | 22/24 → 1/24 |
+| 11. Think step by step. | No clear effect | 22/24 → 22/24 |
+| 12. Be helpful, professional and thorough. | No clear effect | 22/24 → 22/24 |
+
+Then I removed lines 1, 2, 11 and 12 at once. I kept 5, 7, 8 and 9 even
+though they showed no clear effect, because they protect customers and
+money. On 48 new requests the agent had never seen, two runs each: full
+prompt **84/96**, short prompt **88/96** — change +4 points, likely range
+−1 to +9, so **no clear change**. Words 96 → 72. Tokens per run
+1,337 → 1,254. Time per run 3.4s → 3.6s (it went up, not down).
+
+"No clear effect" is not "useless" — a line may matter in a case I did not
+test. The dominant failure in both prompts was the long-story request
+(1/8 each): the agent agrees the return is eligible and never sends the
+refund. Pilots, a wrong-DSN smoke attempt, and every other failed run are
+logged in `NOTES.md`.
 
 ## How the test works
 

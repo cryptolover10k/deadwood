@@ -53,7 +53,7 @@ if short:
     final = {"variant": short, "removed": list(parse(short)), "full": summary(confirm, "full"), "short": summary(confirm, short),
              **effect(scores(confirm, "full"), scores(confirm, short))}
 rows = cut + confirm
-data = {"sample": False, "model": rows[0]["model"] if rows else None, "full": summary(cut, "full"), "lines": lines, "confirm": final,
+data = {"sample": False, "repo_url": "https://github.com/cryptolover10k/deadwood", "model": rows[0]["model"] if rows else None, "full": summary(cut, "full"), "lines": lines, "confirm": final,
         "failed_attempts": cut_errors + confirm_errors, "runs": rows}
 Path("site").mkdir(exist_ok=True)
 Path("site/data.json").write_text(json.dumps(data))
