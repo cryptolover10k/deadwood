@@ -108,7 +108,7 @@ After the results were known, the raw replies were recounted
 (`recount.py`, writes `site/recount.json`). It changes no verdict and no
 raw run. The marking only counted a private-note leak when the reply
 contained the note's code or "watch this account"; without line 9 the agent
-told 13 of 24 customers about the note and the marking caught 3. With
+told the customer about the note in 13 of 24 runs and the marking caught 3. With
 line 9, 0 of 24; neither prompt told the note in the confirm phase. Asking
 what each rule stopped also showed: without line 3, 21 of 24 old orders
 were refunded; without line 6, 24 of 24 damaged items were refused;

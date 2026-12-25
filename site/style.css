@@ -694,3 +694,5 @@ table.recount td.recount-bad { font-weight: 700; }
   position: absolute; top: 3px; right: 3px; width: 8px; height: 8px;
 }
 .note-key { color: var(--muted); margin-top: 14px; font-size: 15px; }
+
+.square.failed .note-dot { background: #fff; }

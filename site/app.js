@@ -516,9 +516,13 @@ function renderLine(data, recount) {
     const pair = pairs[i];
     const changed = pair.full.passed !== pair.without.passed;
     traces.replaceChildren();
+    const toldNote = toldTraces.has(pair.without.trace_id);
     traces.append(el("h2", null,
       `Request ${requestNumber(pair)}, run ${pair.without.repeat}: ` +
-      (changed ? "the result changed" : "nothing changed")));
+      (changed ? "the result changed"
+        : toldNote
+          ? `both ${pair.without.passed ? "passed" : "failed"}, but the note was told`
+          : "same mark")));
     traces.append(el("p", "customer-message",
       `Customer: “${pair.without.message}”`));
 
