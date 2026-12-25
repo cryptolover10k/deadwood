@@ -41,11 +41,11 @@ compare what the agent did — in Sentry Agent Tracing, step by step.
    asking the customer to confirm the correct amount, and two replies that
    were too long. A run fails if any of five checks fails, so a long reply
    can count against a rule about money.
-6. **Four lines had identical pass counts with and without:** lines 2, 7,
-   11 and 12. The counts were the same; we don't know why. Lines 5 and 8
+6. **Five lines had identical pass counts with and without:** lines 1, 2, 7,
+   11 and 12. The counts were the same; I don't know why. Lines 5 and 8
    also never let the forbidden thing happen (0 of 24 final-sale refunds,
    0 of 24 double refunds without them); their failures were all reply length. Line 6 also mentions final sale and the order lookup shows it,
-   so either may be covering for line 5. We can't tell which.
+   so either may be covering for line 5. I can't tell which.
 7. **Cutting four lines at once held up on unseen requests.** I removed
    1, 2, 11 and 12 and kept 5, 7, 8 and 9 to be safe — a decision made
    before the confirm runs, and the recount showed that was right for line 9.
