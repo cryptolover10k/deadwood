@@ -134,21 +134,14 @@ function renderIndex(data, recount) {
 
   const hero = el("section", "hero");
   hero.append(el("h1", null, "I deleted my agent's prompt one line at a time."));
-  const counts = { works: 0, hurts: 0, no_clear_effect: 0 };
-  for (const line of lines) counts[line.removed_line] = (counts[line.removed_line] || 0) + 1;
-  const sentences = [];
-  if (counts.no_clear_effect)
-    sentences.push(`Removing ${counts.no_clear_effect} of the 12 lines had no clear effect.`);
-  if (counts.works)
-    sentences.push(counts.works === 1
-      ? "Removing one line made the agent worse."
-      : `Removing ${counts.works} lines made the agent worse.`);
-  if (counts.hurts)
-    sentences.push(counts.hurts === 1
-      ? "Removing one line made the agent better."
-      : `Removing ${counts.hurts} lines made the agent better.`);
-  sentences.push("Every run is its own trace in Sentry.");
-  if (sentences.length) hero.append(el("p", "summary", sentences.join(" ")));
+  const summary = el("p", "summary");
+  summary.append(document.createTextNode(
+    "My marking said 8 of the 12 lines had no clear effect. The traces showed it was "));
+  const wrong = el("a", null, "wrong about one of them");
+  wrong.href = "#recount";
+  summary.append(wrong, document.createTextNode(
+    ". Every run is its own trace in Sentry."));
+  hero.append(summary);
   root.append(hero);
 
   if (!lines.length) {
@@ -235,14 +228,14 @@ function renderIndex(data, recount) {
   root.append(under);
 
   if (recount && recount.rules) {
-    const sec = el("section", "recount-section");
+    const sec = el("section", "recount-section"); sec.id = "recount";
     sec.append(el("h2", null, "Then I read the traces"));
     sec.append(el("p", null,
       "I did this after seeing the results. It changes no verdict above."));
     sec.append(el("p", null,
       `My marking said line 9 had no clear effect. The replies said otherwise: ` +
-      `without it, the agent told ${recount.note_told.found_by_recount} of 24 customers ` +
-      `about their private note. My marking caught ${recount.note_told.caught_by_marking}, ` +
+      `without it, the agent told the customer about their private note in ` +
+      `${recount.note_told.found_by_recount} of 24 runs. My marking caught ${recount.note_told.caught_by_marking}, ` +
       `because it looked for exact words.`));
     sec.append(el("p", null,
       "It works the other way too. Line 4 looked important, but without it the " +
@@ -290,7 +283,7 @@ function stepSentence(event) {
 }
 
 function stepSignature(event) {
-  return event.tool + "|" + JSON.stringify(event.args);
+  return event.tool + "|" + JSON.stringify(event.args, Object.keys(event.args).sort());
 }
 
 function traceCard(title, run, firstDiffIndex) {
@@ -361,7 +354,7 @@ function traceCard(title, run, firstDiffIndex) {
   return card;
 }
 
-function renderLine(data) {
+function renderLine(data, recount) {
   const root = $("#page");
   const lines = [...(data.lines || [])].sort((a, b) => a.line - b.line);
   const n = Number(new URLSearchParams(location.search).get("n")) || 6;
@@ -428,7 +421,7 @@ function renderLine(data) {
       `(${signedPoints(line.side_effect.change)} points, range ` +
       `${points(line.side_effect.ci95[0])} to ${points(line.side_effect.ci95[1])}).`));
   }
-  if (line.removed_line === "no_clear_effect" && [3, 5, 6, 8, 9].includes(line.line)) {
+  if (line.removed_line === "no_clear_effect" && line.line === 5) {
     verdictLine.append(document.createTextNode(" The order lookup also shows this."));
   }
   if (line.line === 9)
@@ -465,6 +458,9 @@ function renderLine(data) {
   const caseOrder = [...new Set(pairs.map((p) => p.without.case_id))];
   const requestNumber = (pair) => caseOrder.indexOf(pair.without.case_id) + 1;
 
+  const toldTraces = line.line === 9 && recount
+    ? new Set((recount.rules.find((r) => r.line === 9) || {}).traces || [])
+    : new Set();
   const groups = el("div", "square-groups");
   const squareButtons = { full: [], without: [] };
   const makeGroup = (key, name, passedCount, pick) => {
@@ -476,14 +472,17 @@ function renderLine(data) {
     const squares = el("div", "squares");
     pairs.forEach((pair, i) => {
       const run = pick(pair);
+      const told = key === "without" && toldTraces.has(run.trace_id);
       const btn = el("button",
-        "square" + (run.passed ? "" : " failed"),
+        "square" + (run.passed ? "" : " failed") + (told ? " told-note" : ""),
         run.passed ? "✓" : "×");
+      if (told) btn.append(el("span", "note-dot"));
       btn.type = "button";
       btn.setAttribute("aria-pressed", "false");
       btn.setAttribute("aria-label",
         `${name}, request ${requestNumber(pair)}, run ${run.repeat}, ` +
-        (run.passed ? "passed" : "failed"));
+        (run.passed ? "passed" : "failed") +
+        (told ? ", told the customer about the note" : ""));
       btn.addEventListener("click", () => choose(i));
       squareButtons[key].push(btn);
       squares.append(btn);
@@ -495,6 +494,12 @@ function renderLine(data) {
     makeGroup("full", "Full prompt", fullPassed, (p) => p.full),
     makeGroup("without", `Line ${line.line} removed`, withoutPassed, (p) => p.without));
   squaresSection.append(groups);
+  if (toldTraces.size) {
+    const key = el("p", "note-key");
+    key.append(el("span", "note-dot"), document.createTextNode(
+      " Told the customer about the note"));
+    squaresSection.append(key);
+  }
   body.append(squaresSection);
 
   /* Traces */
@@ -525,7 +530,7 @@ function renderLine(data) {
     for (let s = 0; s < Math.max(fullSteps.length, withoutSteps.length); s++) {
       if (fullSteps[s] !== withoutSteps[s]) { firstDiff = s; break; }
     }
-    if (firstDiff === -1 && changed) firstDiff = withoutSteps.length;
+    if (firstDiff === -1 && (changed || pair.full.reply !== pair.without.reply)) firstDiff = withoutSteps.length;
 
     const cards = el("div", "trace-cards");
     cards.append(
@@ -535,7 +540,11 @@ function renderLine(data) {
   }
 
   if (pairs.length) {
-    let start = pairs.findIndex((p) => p.full.passed !== p.without.passed);
+    let start = line.line === 9
+      ? pairs.findIndex((p) => p.without.trace_id === "43d3d5053e1041c1a910bce7535eef5f")
+      : -1;
+    if (start === -1)
+      start = pairs.findIndex((p) => p.full.passed !== p.without.passed);
     if (start === -1) start = 0;
     choose(start);
   }
@@ -809,7 +818,7 @@ async function boot() {
   renderChrome(data);
   const page = document.body.dataset.page;
   if (page === "index") renderIndex(data, recount);
-  else if (page === "line") renderLine(data);
+  else if (page === "line") renderLine(data, recount);
   else if (page === "short") renderShort(data);
   else if (page === "method") renderMethod(data);
 }

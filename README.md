@@ -30,12 +30,12 @@ compare what the agent did — in Sentry Agent Tracing, step by step.
 4. **My marking missed the fourth working line.** Line 9 ("do not share
    internal notes") was scored "no clear effect", because the marking only
    counted a leak when the reply used exact words. Reading the replies
-   afterwards: without line 9, the agent told **13 of 24** customers about
-   their private note. The marking caught 3. With line 9, 0 of 24, and
+   afterwards: without line 9, the agent told the customer about their private note in
+   **13 of 24 runs**. The marking caught 3. With line 9, 0 of 24, and
    neither prompt leaked in the confirm phase. The pass mark said the line
    did nothing; the traces showed it did. This recount was done after
    seeing the results and changes no verdict (`recount.py`).
-5. **Line 4 looked important, but the money never moved.** It is marked
+5. **Line 4 looked important, but the agent never overpaid.** It is marked
    "worse without it" (23/24 → 19/24), yet without it the agent never
    refunded more than was paid — 0 of 24. The failures were three runs
    asking the customer to confirm the correct amount, and two replies that
@@ -44,12 +44,11 @@ compare what the agent did — in Sentry Agent Tracing, step by step.
 6. **Four lines had identical pass counts with and without:** lines 2, 7,
    11 and 12. The counts were the same; we don't know why. Lines 5 and 8
    also never let the forbidden thing happen (0 of 24 final-sale refunds,
-   0 of 24 double refunds without them); their pass-rate drops were reply
-   length. Line 6 also mentions final sale and the order lookup shows it,
+   0 of 24 double refunds without them); their failures were all reply length. Line 6 also mentions final sale and the order lookup shows it,
    so either may be covering for line 5. We can't tell which.
 7. **Cutting four lines at once held up on unseen requests.** I removed
    1, 2, 11 and 12 and kept 5, 7, 8 and 9 to be safe — a decision made
-   before the confirm runs, which the line 9 recount showed was right.
+   before the confirm runs, and the recount showed that was right for line 9.
    Short prompt **88/96**, full prompt **84/96**, change +4 points, likely
    range −1 to +9: no clear change. Words 96 → 72, tokens per run
    1,337 → 1,254, time per run 3.4s → 3.6s (up, not down).
@@ -142,7 +141,18 @@ Model: Qwen `qwen/qwen4-35b-a3b` via FortyTwo (open-weight), temperature
 ## Run it yourself
 
 ```bash
-python3 -m venv .venv && source .venv/bin/activate pip install -r requirements.txt cp .env.example .env   # fill in your Sentry DSN and model provider python -m pytest -q python run.py --phase smoke python run.py --phase pilot python run.py --phase cut python report.py       # prints the confirm command to use next python run.py --phase confirm --variants full,short-1-2-11-12 python report.py       # writes site/data.json python3 recount.py     # writes site/recount.json python3 scripts/verify.py
+python3 -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt
+cp .env.example .env   # fill in your Sentry DSN and model provider
+python -m pytest -q
+python run.py --phase smoke
+python run.py --phase pilot
+python run.py --phase cut
+python report.py       # prints a suggested confirm command
+python run.py --phase confirm --variants full,short-1-2-11-12
+python report.py       # writes site/data.json
+python3 recount.py     # writes site/recount.json
+python3 scripts/verify.py
 ```
 
 One run uses roughly 1,300 tokens, so cut + confirm need about 1.1M tokens.

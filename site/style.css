@@ -684,3 +684,13 @@ table.recount td.recount-bad { font-weight: 700; }
   table.saved th, table.saved td { padding: 10px 6px; }
   table.saved th:first-child, table.saved td:first-child { padding-left: 0; }
 }
+
+.square { position: relative; }
+.note-dot {
+  display: inline-block; width: 9px; height: 9px; border-radius: 50%;
+  background: var(--cut, #F26A1B); vertical-align: middle;
+}
+.square .note-dot {
+  position: absolute; top: 3px; right: 3px; width: 8px; height: 8px;
+}
+.note-key { color: var(--muted); margin-top: 14px; font-size: 15px; }
