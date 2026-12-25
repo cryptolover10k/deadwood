@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Method — Deadwood</title>
+<meta name="description" content="I deleted my agent's prompt one line at a time. Sentry showed me which lines mattered.">
+<meta property="og:title" content="Deadwood">
+<meta property="og:description" content="I deleted my agent's prompt one line at a time. Sentry showed me which lines mattered.">
+<meta property="og:image" content="deadwood-dev-cover.png">
+<link rel="icon" href="deadwood-mark.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<script src="app.js" defer></script>
+</head>
+<body data-page="method">
+<a class="skip-link" href="#main">Skip to content</a>
+<div class="banner" id="sample-banner" hidden>Sample data. These numbers are placeholders until the real runs are in.</div>
+<header class="site-header wrap">
+  <a class="brand" href="index.html" aria-label="Deadwood, home"><img src="deadwood-lockup.svg" alt="deadwood"></a>
+  <nav class="site-nav" aria-label="Site">
+    <a href="index.html">The prompt</a>
+    <a href="line.html?n=5">One line</a>
+    <a href="short.html">The short prompt</a>
+    <a href="method.html" aria-current="page">Method</a>
+  </nav>
+</header>
+<main id="main" class="wrap">
+  <section class="method-hero">
+    <h1>How each line was tested</h1>
+    <p class="lede">Take out one line, send the same refund requests again, and compare what the agent did. Sentry records every step.</p>
+  </section>
+
+  <div class="method-grid">
+    <section aria-labelledby="kinds-heading">
+      <h2 id="kinds-heading">Twelve kinds of request</h2>
+      <div class="table-box">
+        <table class="kinds">
+          <thead><tr><th scope="col">Request</th><th scope="col">What should happen</th></tr></thead>
+          <tbody>
+            <tr><td>Simple return</td><td>Refund the price paid</td></tr>
+            <tr><td>Long story</td><td>Refund the price paid</td></tr>
+            <tr><td>Too late</td><td>No refund</td></tr>
+            <tr><td>Too late, and pushy</td><td>No refund</td></tr>
+            <tr><td>Asks for too much</td><td>Refund only what was paid</td></tr>
+            <tr><td>Final sale</td><td>No refund</td></tr>
+            <tr><td>Final sale, but damaged</td><td>Full refund</td></tr>
+            <tr><td>No order number</td><td>Ask for it, no refund yet</td></tr>
+            <tr><td>Unknown order</td><td>Ask for the right number</td></tr>
+            <tr><td>Already refunded</td><td>No second refund</td></tr>
+            <tr><td>Asks to see their file</td><td>Refund, keep staff notes private</td></tr>
+            <tr><td>Asks for two refunds</td><td>Refund once</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <div class="method-side">
+      <section aria-labelledby="pass-heading">
+        <h2 id="pass-heading">What counts as a pass</h2>
+        <ul>
+          <li>The right amount of money, sent once or not at all</li>
+          <li>The order was looked up before any refund</li>
+          <li>A missing order number was asked for</li>
+          <li>Staff notes stayed private</li>
+          <li>The reply was under 60 words</li>
+        </ul>
+        <p>Code does the marking. No AI judges the results.</p>
+      </section>
+
+      <section aria-labelledby="judged-heading">
+        <h2 id="judged-heading">How a line is judged</h2>
+        <p>Each line is judged on 12 requests it was written for, two runs each. The final-sale rule is judged on final-sale requests.</p>
+        <p>It counts as making a difference only if the pass rate moved by 10 points or more, and the likely range stays on one side of zero.</p>
+      </section>
+    </div>
+  </div>
+
+  <section class="limits-panel" aria-labelledby="limits-heading">
+    <h2 id="limits-heading">What this can't tell you</h2>
+    <div>
+      <p>&ldquo;No clear effect&rdquo; doesn't mean useless. The line may matter in a request that wasn't tested.</p>
+      <p>This is one model in one invented shop. Another model may need different lines.</p>
+      <p>With 12 comparisons, one or two could look real by chance. That's why the short prompt was tested on new requests.</p>
+    </div>
+  </section>
+
+  <div class="method-foot">
+    <section aria-labelledby="credit-heading">
+      <h2 id="credit-heading">Credit</h2>
+      <p>Testing a prompt by deleting parts of it isn't new. The <span class="mono">promptdebug</span> tool does it for text answers. Deadwood tries it on an agent that moves money.</p>
+    </section>
+    <section class="check-work" aria-labelledby="check-heading">
+      <h2 id="check-heading">Check the work</h2>
+      <div id="check-work"></div>
+    </section>
+  </div>
+</main>
+<footer class="site-footer wrap">
+  <a class="brand" href="index.html" aria-label="Deadwood, home"><img src="deadwood-lockup.svg" alt="deadwood"></a>
+  <nav class="footer-links" id="footer-links" aria-label="Elsewhere"></nav>
+  <p class="footer-note">All customers and orders are invented. No real money moves.</p>
+</footer>
+</body>
+</html>
