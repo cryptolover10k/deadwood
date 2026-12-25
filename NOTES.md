@@ -99,3 +99,16 @@ effect, because they protect customers and money (final sale, ask for the
 order number, never refund twice, keep internal notes private). Short
 prompt removes only 1, 2, 11, 12: `--variants full,short-1-2-11-12`.
 This decision and its reason go in the post, per spec section 8.
+
+## Confirm results (2026-12-25)
+
+192/192 finished, 0 errors, 248,721 tokens. On 48 new requests, two runs
+each: full prompt 84/96 (87.5%), short prompt (1, 2, 11, 12 removed)
+88/96 (91.7%). Change +4.2 points, 95% range [-1.0, +9.4] — **no clear
+change** by the pre-fixed verdict rules. Words 96 → 72 (−25%). Tokens per
+run 1,337 → 1,254 (−6%). Seconds per run 3.39 → 3.57 (slightly slower;
+reported as-is). The dominant failure in both prompts is `long_story`
+(1/8 each): the agent agrees the return is eligible but does not issue the
+refund. Total experiment tokens: pilot 96,826 + cut 827,106 + confirm
+248,721 = 1,172,653, plus smoke attempts 15,896 + 16,559 and the 4-run
+model probe.
