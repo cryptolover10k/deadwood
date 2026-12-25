@@ -83,3 +83,19 @@ Section 7 checks:
 Recurring failure worth watching in the cut: `long_story` failed under all
 three variants (right_money — eligible, but no refund issued), and
 `asks_too_much` failed twice without line 12.
+
+## Cut results (2026-12-25)
+
+608/608 finished, 0 errors, 827,106 tokens. Full prompt 161/172 (93.6%).
+Worse without: line 6 (−100 pts, 24/24→0/24), line 3 (−88, 24/24→3/24),
+line 10 (−88, 22/24→1/24), line 4 (−17, 23/24→19/24). No clear effect:
+1, 2, 5, 7, 8, 9, 11, 12 (2, 7, 11, 12 exactly zero change; 5 at −12 and
+9 at −8 with ranges crossing zero). No side effects.
+
+## Confirm decision (before confirm runs, 2026-12-25)
+
+Owner chose: **keep lines 5, 7, 8, 9** even though they showed no clear
+effect, because they protect customers and money (final sale, ask for the
+order number, never refund twice, keep internal notes private). Short
+prompt removes only 1, 2, 11, 12: `--variants full,short-1-2-11-12`.
+This decision and its reason go in the post, per spec section 8.
